@@ -488,6 +488,10 @@ html[data-theme="dark"] .att button.lt{background:#2A2418;border-color:#3D3524}
 .sheet[style*="--c1"] .cd-orn:before,.sheet[style*="--c1"] .cd-orn:after{background:var(--c2)}
 .sheet .slogo2{position:absolute;top:12mm;left:14mm;width:18mm;height:18mm}
 .sheet .slogo2 img{width:100%;height:100%;object-fit:contain}
+.sheet{position:relative}
+.sheet .slogo2{z-index:3}
+.sheet .slogos{display:flex;gap:3mm;align-items:center}
+.sheet .slogos img{width:16mm;height:16mm;object-fit:contain}
 
 </style>
 </head>
@@ -1218,8 +1222,8 @@ function sheetHead() {
   return `<div class="sbar"></div>
   <div class="shead">
     <div class="id"><b>سلطنة عُمان · وزارة التعليم</b>${esc(directorate())}<br>${esc(pr.school || 'اسم المدرسة')}<br>العام الدراسي ${esc(DATA.year)} · ${esc(semesterLabel())}</div>
-    <img src="${esc(brandLogo())}" alt="">
-  </div>${docLogos()}`;
+    <div class="slogos"><img src="${esc(brandLogo())}" alt="">${brandLogo2() ? `<img src="${esc(brandLogo2())}" alt="">` : ''}</div>
+  </div>`;
 }
 function sheetFoot(ref, n, total, fileRef) {
   return `<div class="sfoot">
@@ -1477,7 +1481,6 @@ function buildDoc(f) {
   const fn = DOCS[f.tpl] || docReport;
   let html = fn(f).join('');
   const l2 = brandLogo2(f);
-  if (l2) html = html.replace(/(<div class="sheet[^"]*"[^>]*>)/, `$1<div class="slogo2"><img src="${esc(l2)}" alt=""></div>`);
   return html;
 }
 function buildDocList(files) {
