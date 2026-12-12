@@ -453,6 +453,39 @@ body{background:#fff}
 .sheet.cv7 .cvlogos{top:200px;left:210px;right:210px}
 .sheet .cvwash{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.12;
 background:linear-gradient(135deg,var(--c1) 0%,transparent 42%,transparent 58%,var(--c2) 100%)}
+.sheet.cvo{position:relative;overflow:hidden;padding:0;background:#fff}
+.sheet.cvo .cdeco{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.sheet.cvo .cvoin{position:relative;z-index:2;min-height:100%;padding:16mm 16mm 12mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
+.sheet.cvo .cvologo img{width:26mm;height:26mm;object-fit:contain}
+.sheet.cvo .cvotitle{margin-top:12mm;background:var(--c1);color:#fff;font-weight:900;font-size:22pt;line-height:1.5;text-align:center;border-radius:4mm;padding:7mm 10mm;width:88%}
+.sheet.cvo .cvocard{margin-top:7mm;border:0.5mm solid var(--c1);color:var(--c1);font-weight:700;font-size:13pt;line-height:1.7;text-align:center;border-radius:4mm;padding:5mm 8mm;width:80%;background:#fff}
+.sheet.cvo .cvoteach{margin-top:6mm;position:relative}
+.sheet.cvo .cvoyear{position:absolute;right:-4mm;bottom:-4mm;background:var(--c1);color:#fff;font-weight:700;font-size:11pt;border-radius:2mm;padding:2mm 5mm}
+.sheet.cvo.land .cvoin{padding:14mm 18mm}
+.sheet.cvo.land .cvotitle{margin-top:6mm;font-size:26pt;width:70%}
+.sheet.cvo.land .cvocard{width:64%}
+.sheet.cvo.sub .cvokicker{margin-top:20mm;color:var(--c1);font-weight:700;font-size:15pt;text-align:center}
+.sheet.cvo.sub .cvosub{color:var(--c1);font-weight:900;font-size:19pt;text-align:center;margin-top:2mm}
+.sheet.cvo.sub .cvoquote{margin-top:10mm;border:0.5mm solid var(--c1);border-radius:4mm;padding:9mm;width:78%;font-size:13pt;line-height:2;text-align:center;background:#fff}
+.sheet.cvo.div .cvocardline{margin-top:34mm;border:0.5mm solid var(--c1);border-radius:5mm;padding:26mm 14mm;width:78%;background:#fff}
+.sheet.cvo.div .cvodiv{color:var(--c1);font-weight:900;font-size:21pt;line-height:1.7;text-align:center}
+.sheet.cvo.idx .cvoh,.apx .cvoh{margin-top:8mm;color:var(--c1);font-weight:900;font-size:20pt;text-align:center}
+.sheet.cvo .cvohr{height:0;border-top:0.4mm dashed var(--c1);opacity:.6;width:70%;margin:4mm auto 8mm}
+.sheet.cvo .cvotab{width:88%;border-collapse:collapse;font-size:12pt}
+.sheet.cvo .cvotab th{background:var(--c1);color:#fff;font-weight:700;padding:3mm;border:0.2mm solid #fff}
+.sheet.cvo .cvotab td{padding:3mm;border:0.2mm solid #e6e0d2;text-align:center}
+.sheet.cvo .cvotab td:last-child{text-align:right;font-weight:600}
+.sheet.cvo .cvotab tr.alt td{background:#F6F2E7}
+.apxlead{text-align:center;color:var(--muted);font-size:11pt;margin:0 auto 3mm;max-width:150mm}
+.sheet.cvo.apx .cvoin{padding-top:13mm}
+.sheet.cvo.apx .cvoh{margin-top:2mm}
+.apxgrid{display:grid;grid-template-columns:1fr 1fr;gap:3mm;width:100%}
+.apxcell{text-align:center}
+.apxbox{height:20mm;border:0.4mm dashed var(--c1);border-radius:3mm;display:flex;align-items:center;justify-content:center;color:var(--c1);font-weight:900;font-size:20pt;background:#FBF8F0}
+.apxcell span{display:block;margin-top:2mm;font-size:10.5pt;font-weight:600}
+.pgevgrid{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.pgevbox{height:22mm;border:0.4mm dashed var(--c1);border-radius:3mm;display:flex;align-items:center;justify-content:center;color:var(--c1);font-weight:900;font-size:16pt;background:#FBF8F0}
+.pgev span{display:block;margin-top:1.5mm;font-size:10pt;font-weight:600}
 </style>
 </head>
 <body>
@@ -1582,7 +1615,15 @@ function buildDoc(f) {
 if (!DATA.templates.some(x => x.id === f.tpl)) {
 return [`<div class="sheet"><div class="docpad"><h2 style="font-weight:900">القالب غير موجود</h2><p class="muted">هذا المستند يشير إلى قالب لم يعد في المكتبة. حوّل المستند إلى قالب آخر من صفحة التعديل.</p></div></div>`];
 }
-const fn = DOCS[f.tpl] || (/^(sh|sj|tq)_/.test(String(f.tpl || '')) ? docShawahed : docReport);
+let fn = DOCS[f.tpl];
+if (!fn) {
+const id = String(f.tpl || '');
+if (/^cov_/.test(id)) fn = id === 'cov_sub' ? docSubCover : id === 'cov_divider' ? docDivider : id === 'cov_index' ? docIndex : docCover;
+else if (/^apx_/.test(id)) fn = docAppendix;
+else if (/^prg_/.test(id)) fn = docProg;
+else if (/^(sh|sj|tq)_/.test(id)) fn = docShawahed;
+else fn = docReport;
+}
 let html = fn(f).join('');
 const l2 = brandLogo2(f);
 return html;
@@ -1590,6 +1631,120 @@ return html;
 function buildDocList(files) {
 return files.map(f => buildDoc(f)).join('');
 }
+</script>
+<script>
+const DECO = `<svg class="cdeco" viewBox="0 0 1190 1683" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="1130" cy="30" r="190" fill="var(--c1)" opacity=".95"/>
+<circle cx="960" cy="-10" r="150" fill="var(--c1)" opacity=".55"/>
+<path d="M0 0h230c0 120-70 150-70 240s60 120 60 220c0 70-60 90-60 150H0z" fill="#E8E9EC"/>
+<path d="M78 30c0 120-60 140-60 230s60 120 60 220c0 70-50 90-50 150" fill="none" stroke="var(--c1)" stroke-width="3"/>
+<path d="M0 1683h250c0-130-80-150-80-250s70-120 70-210c0-70-60-90-60-150H0z" fill="#E8E9EC" opacity=".85"/>
+<path d="M330 1683c-40-120 40-160 90-210s90-90 60-160" fill="none" stroke="var(--c1)" stroke-width="3"/>
+<g fill="var(--c1)" opacity=".25">
+<circle cx="880" cy="1180" r="30"/><circle cx="960" cy="1230" r="22"/><circle cx="1030" cy="1160" r="16"/>
+<circle cx="900" cy="1290" r="14"/><circle cx="990" cy="1330" r="26"/><circle cx="1080" cy="1260" r="20"/>
+<circle cx="940" cy="1400" r="18"/><circle cx="1040" cy="1440" r="12"/><circle cx="1120" cy="1360" r="24"/>
+</g>
+<g stroke="var(--c1)" stroke-width="2" opacity=".5" stroke-dasharray="2 4">
+<path d="M560 140h480"/><path d="M560 150h480"/><path d="M560 160h480"/>
+</g>
+<g transform="translate(150 1330)" fill="none" stroke="var(--c1)" stroke-width="4">
+<path d="M0 0h90l30 30v110H0z"/><path d="M90 0v30h30"/><path d="M18 60h72M18 82h72M18 104h48"/>
+<path d="M108 96l30-30 22 22-30 30-28 6z" fill="var(--c1)" stroke="none" opacity=".8"/>
+</g>
+</svg>`;
+function cvoSheet(inner, cls) {
+const B = S.branding || {};
+return `<div class="sheet cvo ${cls || ''}" style="--c1:${esc(B.c1 || '#1D5D74')};--c2:${esc(B.c2 || '#D98B25')}">${DECO}<div class="cvoin">${inner}</div></div>`;
+}
+function docCover(f) {
+const d = f.data || {}, pr = p();
+const land = !!tplById(f.tpl) && tplById(f.tpl).landscape;
+const t1 = (d.title || 'عنوان الملف').split('|')[0] || 'عنوان الملف';
+const t2 = d.subtitle || 'سطر ثانٍ للعنوان';
+const body = `
+<div class="cvologo"><img src="${esc(brandLogo(f))}" alt=""></div>
+<div class="cvotitle">${esc(t1)}<br>${esc(t2)}</div>
+<div class="cvocard">${esc(d.school || pr.school || 'اسم المدرسة')}<br>${esc(d.school2 || 'المديرية العامة للتعليم لمحافظة ' + (pr.gov || 'مسقط'))}</div>
+<div class="cvocard cvoteach">إعداد المعلم<br>${esc(d.teacher || pr.teacher || 'اسم المعلم')}
+<span class="cvoyear">${esc(d.year || DATA.year)}</span></div>`;
+return [cvoSheet(body, land ? 'land' : '')];
+}
+function docSubCover(f) {
+const d = f.data || {};
+const body = `
+<div class="cvokicker">${esc(d.section || 'القسم الأول')}</div>
+<div class="cvosub">${esc(d.heading || 'غاية التعليم وأهدافه العامة:')}</div>
+<div class="cvoquote">${esc(d.body || 'نص تعريفي قصير يشرح محتوى هذا القسم في حدود أربعة أسطر.')}</div>`;
+return [cvoSheet(body, 'sub')];
+}
+function docDivider(f) {
+const d = f.data || {};
+const body = `<div class="cvocardline"><div class="cvodiv">${esc(d.element || 'العنصر الأول: أداء')}<br>${esc(d.element2 || 'الواجبات الوظيفية')}</div></div>`;
+return [cvoSheet(body, 'div')];
+}
+function docIndex(f) {
+const d = f.data || {};
+const rows = lines(d.entries);
+const list = rows.length ? rows : ['المقدمة | 1', 'الفصل الأول: الإطار النظري | 5', 'الفصل الثاني: الدراسة التطبيقية | 15', 'الفصل الثالث: النتائج والتوصيات | 25', 'الخاتمة | 35', 'المراجع | 40'];
+const tr = list.map((r, i) => {
+const parts = String(r).split('|');
+const t = (parts[0] || '').trim(), pg = (parts[1] || (i + 1)).trim();
+return `<tr class="${i % 2 ? 'alt' : ''}"><td>${esc(pg)}</td><td>${esc(t)}</td></tr>`;
+}).join('');
+const body = `<div class="cvoh">الفهرس</div><div class="cvohr"></div>
+<table class="cvotab"><thead><tr><th>الصفحة</th><th>العنوان</th></tr></thead><tbody>${tr}</tbody></table>`;
+return [cvoSheet(body, 'idx')];
+}
+function docAppendix(f) {
+const d = f.data || {};
+const items = lines(d.items);
+const list = items.length ? items : ['صورة الشاهد الأول', 'صورة الشاهد الثاني', 'كشف الحضور', 'نموذج من أعمال المتعلمين', 'محضر الاجتماع', 'خطاب الاعتماد'];
+const cells = list.slice(0, 6).map((t, i) => `<div class="apxcell"><div class="apxbox">${esc(i + 1)}</div><span>${esc(t)}</span></div>`).join('');
+const body = `<div class="cvoh">ملحق الشواهد</div><div class="cvohr"></div>
+<p class="apxlead">${esc(d.lead || 'شواهد إضافية تُرفق مع التقرير، مرقّمة بحسب ورودها في متن التقرير.')}</p>
+<div class="apxgrid">${cells}</div>`;
+const B = S.branding || {};
+return [`<div class="sheet cvo apx" style="--c1:${esc(B.c1 || '#1D5D74')};--c2:${esc(B.c2 || '#D98B25')}">${DECO}<div class="cvoin"><div class="slogos" style="justify-content:flex-start"><img src="${esc(brandLogo(f))}" alt=""></div>${body}</div>${sheetFoot('ملحق شواهد', 1, 1, fileRef(f))}</div>`];
+}
+function docProg(f) {
+const d = f.data || {}, t = tplById(f.tpl) || {};
+const n = t.ev || 1;
+const ev = [];
+for (let i = 0; i < n; i++) ev.push(`<div class="pgev"><div class="pgevbox">${i + 1}</div><span>${esc((lines(d.evidence)[i] || 'شاهد رقم ' + (i + 1)))}</span></div>`);
+const body = `
+${meta([['اسم البرنامج أو النشاط', d.ptype], ['تاريخ التنفيذ', d.date ? fmtDate(d.date) : ''], ['الفئة المستهدفة', d.audience], ['عدد المستفيدين', d.count], ['مكان التنفيذ', d.place], ['المنفذ', d.by]])}
+${sec('هدف البرنامج', para(d.goal))}
+${sec('وصف التنفيذ', para(d.body))}
+${sec('النتائج والأثر', para(d.results))}
+${sec('الشواهد المرفقة', `<div class="pgevgrid">${ev.join('')}</div>`)}
+${sec('التوصيات', para(d.recs))}
+<div class="qbox">يُعد هذا التقرير توثيقًا لتنفيذ البرنامج، وتُرفق الشواهد المرقّمة أعلاه في ملف الإنجاز.</div>`;
+return [`<div class="sheet">${sheetHead()}${docLogos(f)}${title(esc(t.title || 'تقرير تنفيذ برنامج'), 'توثيق')}${body}${sheetFoot('توثيق البرامج والأنشطة', 1, 1, fileRef(f))}</div>`];
+}
+(function () {
+const L = (k, t, ty, ph) => ({ k: k, t: t, type: ty || 'text', ph: ph || '' });
+const base = [{ k: '__logos', t: '', type: 'logos' }];
+const add = (o) => DATA.templates.push(Object.assign({ pages: 1, icon: 'doc' }, o));
+add({ id: 'cov_cover', family: 'توثيق', title: 'غلاف لأي تقرير أو ملف', desc: 'غلاف A4 رأسي بعنوان الملف واسم المدرسة وإعداد المعلم.', ref: 'أغلفة', tab: 'أغلفة وفواصل',
+fields: [L('title', 'عنوان الملف — السطر الأول', 'text', 'ملف إنجاز المعلم'), L('subtitle', 'السطر الثاني للعنوان'), L('school', 'اسم المدرسة'), L('school2', 'المديرية'), L('teacher', 'إعداد المعلم'), L('year', 'العام الدراسي'), ...base] });
+add({ id: 'cov_landscape', family: 'توثيق', title: 'غلاف بالعرض (أفقي)', desc: 'غلاف A4 أفقي للملفات والعروض.', ref: 'أغلفة', tab: 'أغلفة وفواصل', landscape: true,
+fields: [L('title', 'عنوان الملف'), L('subtitle', 'السطر الثاني'), L('school', 'اسم المدرسة'), L('teacher', 'إعداد المعلم'), L('year', 'العام الدراسي'), ...base] });
+add({ id: 'cov_sub', family: 'توثيق', title: 'غلاف فرعي داخلي', desc: 'صفحة فاصلة داخلية بعنوان القسم ونص تعريفي.', ref: 'أغلفة', tab: 'أغلفة وفواصل',
+fields: [L('section', 'اسم القسم', 'text', 'القسم الأول'), L('heading', 'العنوان الفرعي', 'text', 'غاية التعليم وأهدافه العامة:'), L('body', 'نص تعريفي', 'textarea'), ...base] });
+add({ id: 'cov_divider', family: 'توثيق', title: 'فاصل لأي تقرير أو ملف', desc: 'فاصل بعنوان العنصر أو المحور.', ref: 'أغلفة', tab: 'أغلفة وفواصل',
+fields: [L('element', 'العنصر — السطر الأول', 'text', 'العنصر الأول: أداء'), L('element2', 'العنصر — السطر الثاني', 'text', 'الواجبات الوظيفية'), ...base] });
+add({ id: 'cov_index', family: 'توثيق', title: 'فهرس تفاعلي لأي تقرير', desc: 'جدول فهرس بعنوان كل قسم ورقم صفحته.', ref: 'أغلفة', tab: 'أغلفة وفواصل',
+fields: [L('entries', 'بنود الفهرس — كل سطر: العنوان | الصفحة', 'list', 'المقدمة | 1'), ...base] });
+add({ id: 'apx_appendix', family: 'توثيق', title: 'ملحق شواهد', desc: 'صفحة ملحق بستة شواهد مرقّمة تحت أي تقرير.', ref: 'ملحق', tab: 'ملحق شواهد',
+fields: [L('lead', 'سطر تعريفي', 'textarea'), L('items', 'عناوين الشواهد — سطر لكل شاهد', 'list'), ...base] });
+const progF = [L('ptype', 'اسم البرنامج أو النشاط'), L('date', 'تاريخ التنفيذ', 'date'), L('audience', 'الفئة المستهدفة'), L('count', 'عدد المستفيدين', 'number'), L('place', 'مكان التنفيذ'), L('by', 'المنفذ'),
+L('goal', 'هدف البرنامج', 'textarea'), L('body', 'وصف التنفيذ', 'textarea'), L('results', 'النتائج والأثر', 'textarea'), L('evidence', 'عناوين الشواهد — سطر لكل شاهد', 'list'), L('recs', 'التوصيات', 'textarea'), ...base];
+add({ id: 'prg_doc1', family: 'توثيق', title: 'تقرير تنفيذ برنامج (تغطية)', desc: 'تقرير تنفيذ برنامج بشاهد واحد.', ref: 'تقارير البرامج', tab: 'تقارير البرامج', ev: 1, fields: progF });
+add({ id: 'prg_doc2', family: 'توثيق', title: 'تقرير تنفيذ برنامج (تغطية) شاهدين', desc: 'تقرير تنفيذ برنامج بشاهدين.', ref: 'تقارير البرامج', tab: 'تقارير البرامج', ev: 2, fields: progF });
+add({ id: 'prg_moe3', family: 'توثيق', title: 'تقرير تنفيذ برنامج (تغطية) 4 شواهد', desc: 'تقرير تنفيذ برنامج بأربعة شواهد.', ref: 'تقارير البرامج', tab: 'تقارير البرامج', ev: 4, fields: progF });
+add({ id: 'prg_moe6', family: 'توثيق', title: 'أفضل نموذج لتوثيق برنامج أو نشاط (المطور)', desc: 'النموذج المطوّر بستة شواهد وبنود كاملة.', ref: 'تقارير البرامج', tab: 'تقارير البرامج', ev: 6, fields: progF });
+})();
 </script>
 <script>
 function tplById(id) { return DATA.templates.find(t => t.id === id); }
